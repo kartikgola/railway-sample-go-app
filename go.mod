@@ -3,7 +3,7 @@ module github.com/kartikgola/railway-sample-go-app
 go 1.26.4
 
 require (
-	github.com/kartikgola/opentelemetry-resource-detector-railway v0.0.0-20260702175622-15cfe172853e
+	github.com/kartikgola/opentelemetry-resource-detector-railway v0.2.0
 	go.opentelemetry.io/otel/sdk v1.44.0
 )
 
