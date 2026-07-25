@@ -63,8 +63,10 @@ func main() {
 		log.Fatalf("failed to detect resource: %v", err)
 	}
 
-	log.Println("OTEL Railway resource detector - detected attributes:")
+	log.Println("Detected resource attributes:")
 	log.Print(formatAttributes(res))
+	log.Println("Raw RAILWAY_* environment variables:")
+	log.Print(formatRawRailwayEnv())
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -72,17 +74,6 @@ func main() {
 	}
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		res, err := detectResource(r.Context())
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		fmt.Fprintln(w, "OTEL Railway resource detector - detected attributes:")
-		fmt.Fprint(w, formatAttributes(res))
-	})
-
-	http.HandleFunc("/debug", func(w http.ResponseWriter, r *http.Request) {
 		res, err := detectResource(r.Context())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
