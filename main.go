@@ -32,6 +32,29 @@ func formatAttributes(res *resource.Resource) string {
 	return b.String()
 }
 
+// formatRawRailwayEnv prints every RAILWAY_*-prefixed environment variable,
+// regardless of whether the detector maps it to a resource attribute -
+// useful for seeing what Railway injects vs. what the detector surfaces.
+func formatRawRailwayEnv() string {
+	var vars []string
+	for _, e := range os.Environ() {
+		if strings.HasPrefix(e, "RAILWAY_") {
+			vars = append(vars, e)
+		}
+	}
+	sort.Strings(vars)
+
+	if len(vars) == 0 {
+		return "(no RAILWAY_* environment variables found)"
+	}
+
+	var b strings.Builder
+	for _, v := range vars {
+		fmt.Fprintf(&b, "  %s\n", v)
+	}
+	return b.String()
+}
+
 func main() {
 	ctx := context.Background()
 
@@ -57,6 +80,20 @@ func main() {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintln(w, "OTEL Railway resource detector - detected attributes:")
 		fmt.Fprint(w, formatAttributes(res))
+	})
+
+	http.HandleFunc("/debug", func(w http.ResponseWriter, r *http.Request) {
+		res, err := detectResource(r.Context())
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintln(w, "Detected resource attributes:")
+		fmt.Fprint(w, formatAttributes(res))
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "Raw RAILWAY_* environment variables:")
+		fmt.Fprint(w, formatRawRailwayEnv())
 	})
 
 	log.Printf("listening on :%s", port)
